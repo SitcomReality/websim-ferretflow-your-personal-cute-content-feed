@@ -1,0 +1,296 @@
+:root {
+    --primary-color: #8e44ad;
+    --primary-light: #9b59b6;
+    --secondary-color: #f39c12;
+    --background-color: #f8f9fa;
+    --card-color: #ffffff;
+    --text-color: #333333;
+    --text-secondary: #666666;
+    --loading-color: #e0e0e0;
+    --heart-color: #e74c3c;
+    --like-color: #3498db;
+    --dislike-color: #7f8c8d;
+    --ferret-color: #8B4513;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: var(--background-color);
+    color: var(--text-color);
+    line-height: 1.6;
+}
+
+#app {
+    max-width: 600px;
+    margin: 0 auto;
+    padding-bottom: 80px;
+}
+
+header {
+    padding: 15px;
+    position: sticky;
+    top: 0;
+    background-color: var(--card-color);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    z-index: 10;
+    text-align: center;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 5px;
+}
+
+.ferret-icon {
+    margin-right: 10px;
+}
+
+.ferret-icon.large {
+    margin: 0 auto 15px;
+    display: block;
+}
+
+h1 {
+    font-size: 1.5rem;
+    color: var(--primary-color);
+    font-weight: bold;
+}
+
+.tagline {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+}
+
+main {
+    padding: 10px;
+}
+
+.content-feed {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.post {
+    background-color: var(--card-color);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.post:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+}
+
+.post.animated-entry {
+    animation: slide-up 0.5s ease;
+}
+
+@keyframes slide-up {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.post-image-container {
+    width: 100%;
+    height: 0;
+    padding-bottom: 100%; /* 1:1 Aspect Ratio */
+    position: relative;
+    background-color: var(--loading-color);
+    overflow: hidden;
+}
+
+.post-image {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: opacity 0.3s ease;
+}
+
+.placeholder-image {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: #f0f0f0;
+}
+
+.post-content {
+    padding: 15px;
+}
+
+.post-caption {
+    margin-bottom: 15px;
+    font-size: 0.95rem;
+}
+
+.post-interactions {
+    display: flex;
+    gap: 15px;
+}
+
+.reaction-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px;
+    border-radius: 50%;
+    transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.reaction-btn:hover {
+    background-color: rgba(0, 0, 0, 0.05);
+}
+
+.reaction-btn:active {
+    transform: scale(1.1);
+}
+
+.reaction-btn.love {
+    color: #ccc;
+}
+
+.reaction-btn.like {
+    color: #ccc;
+}
+
+.reaction-btn.dislike {
+    color: #ccc;
+}
+
+.reaction-btn.active.love {
+    color: var(--heart-color);
+}
+
+.reaction-btn.active.like {
+    color: var(--like-color);
+}
+
+.reaction-btn.active.dislike {
+    color: var(--dislike-color);
+}
+
+.loading, .loading-more {
+    padding: 30px 0;
+    text-align: center;
+    color: var(--text-secondary);
+}
+
+.ferret-loading {
+    position: relative;
+    width: 80px;
+    height: 30px;
+    margin: 0 auto 15px;
+}
+
+.ferret-loading.mini {
+    width: 50px;
+    height: 20px;
+    margin: 0 auto;
+}
+
+.ferret-body {
+    width: 50px;
+    height: 15px;
+    background-color: var(--ferret-color);
+    border-radius: 15px;
+    position: absolute;
+    bottom: 0;
+    left: 15px;
+    animation: ferret-dig 1.5s infinite;
+}
+
+.ferret-head {
+    width: 20px;
+    height: 12px;
+    background-color: var(--ferret-color);
+    border-radius: 10px 5px 5px 5px;
+    position: absolute;
+    bottom: 5px;
+    left: 5px;
+    animation: ferret-head 1.5s infinite;
+}
+
+@keyframes ferret-dig {
+    0%, 100% { transform: translateX(0); }
+    50% { transform: translateX(15px); }
+}
+
+@keyframes ferret-head {
+    0%, 100% { transform: translateX(0) rotate(0deg); }
+    50% { transform: translateX(20px) rotate(15deg); }
+}
+
+.welcome-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.7);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 100;
+}
+
+.welcome-modal {
+    background-color: var(--card-color);
+    border-radius: 15px;
+    padding: 30px;
+    max-width: 90%;
+    width: 400px;
+    text-align: center;
+}
+
+.welcome-modal h2 {
+    color: var(--primary-color);
+    margin-bottom: 15px;
+}
+
+.welcome-modal p {
+    margin-bottom: 15px;
+    color: var(--text-secondary);
+}
+
+.primary-btn {
+    background-color: var(--primary-color);
+    color: white;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 25px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.primary-btn:hover {
+    background-color: var(--primary-light);
+}
+
