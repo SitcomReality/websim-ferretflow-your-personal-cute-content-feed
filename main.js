@@ -95,6 +95,11 @@ const app = createApp({
                     });
                 }, 1000);
                 
+                // Re-observe the loading trigger after content is loaded
+                this.$nextTick(() => {
+                    this.updateLoadingTriggerObserver();
+                });
+                
             } catch (error) {
                 console.error('Failed to load more content:', error);
             } finally {
@@ -105,13 +110,13 @@ const app = createApp({
         setupInfiniteScroll() {
             const options = {
                 root: null,
-                rootMargin: '0px',
-                threshold: 0.5
+                rootMargin: '100px',  // Increased margin to trigger earlier
+                threshold: 0.1        // Lower threshold to trigger more easily
             };
             
             this.observer = new IntersectionObserver((entries) => {
                 entries.forEach(entry => {
-                    if (entry.isIntersecting && !this.loading && !this.isLoadingMore) {
+                    if (entry.isIntersecting && !this.isLoadingMore) {
                         this.loadMoreContent();
                     }
                 });
@@ -119,10 +124,16 @@ const app = createApp({
             
             // Wait for Vue to update the DOM
             this.$nextTick(() => {
-                if (this.$refs.loadingTrigger) {
-                    this.observer.observe(this.$refs.loadingTrigger);
-                }
+                this.updateLoadingTriggerObserver();
             });
+        },
+        
+        updateLoadingTriggerObserver() {
+            // Reset old observer if it exists
+            if (this.observer && this.$refs.loadingTrigger) {
+                this.observer.disconnect();
+                this.observer.observe(this.$refs.loadingTrigger);
+            }
         },
         
         ratePost(post, rating) {
@@ -162,4 +173,3 @@ const app = createApp({
 });
 
 app.mount('#app');
-
