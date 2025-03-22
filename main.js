@@ -51,7 +51,50 @@ const app = createApp({
             styleOptions: [],
             showStyleSelector: false,
             selectedStyle: null,
-            activeFeatureTab: 'discover'
+            activeFeatureTab: 'discover',
+            loadMoreButtonTemplate: `
+                <div v-if="feed.length > 0" class="loading-more" ref="loadingTrigger">
+                    <div class="ferret-loading">
+                        <div class="ferret-body"></div>
+                        <div class="ferret-head"></div>
+                    </div>
+                    
+                    <p v-if="!isLoadingMore">Ready to fetch more cuteness!</p>
+                    
+                    <button 
+                        @click="manualLoadMoreContent" 
+                        class="load-more-button" 
+                        v-if="!isLoadingMore">
+                        Load More Cuteness
+                    </button>
+                    
+                    <template v-if="isLoadingMore">
+                        <div class="loading-progress">
+                            <div class="progress-bar" :style="{width: loadingProgress.percent + '%'}"></div>
+                        </div>
+                        
+                        <div class="loading-step" :class="{active: loadingProgress.step === 'analyzing_preferences'}">
+                            Analyzing your preferences...
+                        </div>
+                        <div class="loading-step" :class="{active: loadingProgress.step === 'generating_content'}">
+                            Generating adorable content...
+                        </div>
+                        <div class="loading-step" :class="{active: loadingProgress.step === 'preparing_display'}">
+                            Preparing cuteness for display...
+                        </div>
+                        <div class="loading-step" :class="{active: loadingProgress.step === 'finalizing'}">
+                            Adding final touches...
+                        </div>
+                        
+                        <p v-if="loadingProgress.error" style="color: #e74c3c; margin-top: 10px;">
+                            {{ loadingProgress.error }}
+                            <button @click="loadMoreContent" class="primary-btn" style="margin-left: 10px; padding: 5px 10px; font-size: 0.8rem;">
+                                Retry
+                            </button>
+                        </p>
+                    </template>
+                </div>
+            `
         };
     },
     
@@ -167,6 +210,10 @@ const app = createApp({
                     }
                 }, 1000);
             }
+        },
+        
+        manualLoadMoreContent() {
+            this.loadMoreContent();
         },
         
         setupInfiniteScroll() {
