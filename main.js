@@ -93,6 +93,11 @@ const app = createApp({
                 
                 // Update posts viewed counter
                 this.updateUserStats();
+                
+                // Ensure intersection observer is set up after initial content loads
+                this.$nextTick(() => {
+                    this.updateLoadingTriggerObserver();
+                });
             } catch (error) {
                 console.error('Failed to load initial content:', error);
             } finally {
@@ -101,8 +106,12 @@ const app = createApp({
         },
         
         async loadMoreContent() {
-            if (this.isLoadingMore) return;
+            if (this.isLoadingMore) {
+                console.log("Already loading more content, skipping request");
+                return;
+            }
             
+            console.log("Starting to load more content");
             this.isLoadingMore = true;
             this.loadingProgress = {
                 percent: 0,
@@ -186,13 +195,14 @@ const app = createApp({
         setupInfiniteScroll() {
             const options = {
                 root: null,
-                rootMargin: '100px',  // Increased margin to trigger earlier
-                threshold: 0.1        // Lower threshold to trigger more easily
+                rootMargin: '300px',  // Increased margin to trigger earlier
+                threshold: 0.01        // Lower threshold to trigger more easily
             };
             
             this.observer = new IntersectionObserver((entries) => {
                 entries.forEach(entry => {
-                    if (entry.isIntersecting && !this.isLoadingMore) {
+                    if (entry.isIntersecting && !this.isLoadingMore && !this.loading) {
+                        console.log("Loading triggered by intersection observer");
                         this.loadMoreContent();
                     }
                 });
@@ -206,9 +216,15 @@ const app = createApp({
         
         updateLoadingTriggerObserver() {
             // Reset old observer if it exists
-            if (this.observer && this.$refs.loadingTrigger) {
+            if (this.observer) {
                 this.observer.disconnect();
-                this.observer.observe(this.$refs.loadingTrigger);
+                // Make sure the element exists before observing it
+                if (this.$refs.loadingTrigger) {
+                    console.log("Observer attached to loading trigger");
+                    this.observer.observe(this.$refs.loadingTrigger);
+                } else {
+                    console.warn("Loading trigger element not found in DOM");
+                }
             }
         },
         
