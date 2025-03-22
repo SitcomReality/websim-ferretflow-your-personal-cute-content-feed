@@ -389,3 +389,293 @@ main {
 .stats-toggle:hover {
     text-decoration: underline;
 }
+
+.settings-panel {
+    background-color: var(--card-color);
+    border-radius: 12px;
+    padding: 15px;
+    margin: 15px 0;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.settings-title {
+    color: var(--primary-color);
+    font-size: 1rem;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.settings-options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.setting-toggle {
+    display: flex;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.toggle-switch {
+    position: relative;
+    display: inline-block;
+    width: 40px;
+    height: 20px;
+    margin-right: 10px;
+}
+
+.toggle-switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.toggle-slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: #ccc;
+    transition: .4s;
+    border-radius: 20px;
+}
+
+.toggle-slider:before {
+    position: absolute;
+    content: "";
+    height: 16px;
+    width: 16px;
+    left: 2px;
+    bottom: 2px;
+    background-color: white;
+    transition: .4s;
+    border-radius: 50%;
+}
+
+input:checked + .toggle-slider {
+    background-color: var(--primary-color);
+}
+
+input:checked + .toggle-slider:before {
+    transform: translateX(20px);
+}
+
+.sharing-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.7);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 100;
+}
+
+.sharing-modal {
+    background-color: var(--card-color);
+    border-radius: 15px;
+    padding: 20px;
+    max-width: 90%;
+    width: 300px;
+    text-align: center;
+}
+
+.sharing-options {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    margin-top: 15px;
+}
+
+.share-button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    cursor: pointer;
+    color: var(--text-color);
+    font-size: 0.8rem;
+}
+
+.share-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 5px;
+}
+
+.share-clipboard {
+    background-color: #6c757d;
+}
+
+.share-twitter {
+    background-color: #1DA1F2;
+}
+
+.share-facebook {
+    background-color: #4267B2;
+}
+
+.share-pinterest {
+    background-color: #E60023;
+}
+
+.share-icon svg {
+    width: 20px;
+    height: 20px;
+    fill: white;
+}
+
+.network-status {
+    position: fixed;
+    bottom: 10px;
+    left: 10px;
+    font-size: 0.7rem;
+    background-color: var(--card-color);
+    padding: 5px 10px;
+    border-radius: 15px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    z-index: 90;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.status-indicator {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+}
+
+.status-online {
+    background-color: #28a745;
+}
+
+.status-offline {
+    background-color: #dc3545;
+}
+
+.post-actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 10px;
+}
+
+.action-button {
+    background: none;
+    border: none;
+    color: var(--text-secondary);
+    cursor: pointer;
+    padding: 5px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.8rem;
+}
+
+.action-button:hover {
+    color: var(--primary-color);
+}
+
+.tutorial-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.5);
+    z-index: 200;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.tutorial-modal {
+    background-color: var(--card-color);
+    border-radius: 15px;
+    padding: 20px;
+    max-width: 90%;
+    width: 350px;
+    text-align: center;
+    position: relative;
+}
+
+.tutorial-step {
+    margin-bottom: 20px;
+}
+
+.tutorial-actions {
+    display: flex;
+    justify-content: space-between;
+}
+
+.tutorial-button {
+    background-color: var(--primary-color);
+    color: white;
+    border: none;
+    padding: 8px 15px;
+    border-radius: 20px;
+    cursor: pointer;
+}
+
+.tutorial-skip {
+    background-color: transparent;
+    color: var(--text-secondary);
+}
+
+.ai-recommendation {
+    background-color: #f8f4ff;
+    border-left: 3px solid var(--primary-color);
+    padding: 10px 15px;
+    margin: 15px 0;
+    font-style: italic;
+    color: var(--text-color);
+    border-radius: 0 8px 8px 0;
+}
+
+body.reduced-motion * {
+    animation: none !important;
+    transition: none !important;
+}
+
+body.high-contrast {
+    --text-color: #000000;
+    --background-color: #ffffff;
+    --card-color: #ffffff;
+    --text-secondary: #333333;
+    --primary-color: #6b0fa8;
+}
+
+body.large-text {
+    font-size: 120%;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --primary-color: #bb86fc;
+        --primary-light: #d4bbfc;
+        --secondary-color: #ffab40;
+        --background-color: #121212;
+        --card-color: #1e1e1e;
+        --text-color: #e0e0e0;
+        --text-secondary: #b0b0b0;
+        --loading-color: #2a2a2a;
+    }
+    
+    .post {
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+    }
+    
+    .ai-recommendation {
+        background-color: #2a2a2a;
+    }
+}

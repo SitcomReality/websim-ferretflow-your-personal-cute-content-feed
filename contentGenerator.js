@@ -45,7 +45,7 @@ const contentGenerator = {
         const imagePrompt = await this.createImagePrompt(category, userPreferences);
         
         // Generate the actual image using AI
-        const imageResult = await this.generateImage(imagePrompt);
+        const imageResult = await this.generateImage(imagePrompt, userPreferences);
         
         // Generate a caption for the image
         const caption = await this.generateCaption(imagePrompt, category);
@@ -130,7 +130,7 @@ const contentGenerator = {
     /**
      * Generate an image using AI
      */
-    async generateImage(prompt) {
+    async generateImage(prompt, userPreferences) {
         try {
             // Choose a random aspect ratio from available options
             const aspectRatios = ["1:1", "4:3", "3:4", "16:9", "9:16"];
@@ -139,9 +139,18 @@ const contentGenerator = {
             // Use a consistent seed for similar prompts to reduce redundancy
             const seed = Math.abs(this.hashString(prompt) % 1000);
             
+            // Get style preference from config
+            const style = this.suggestStyle(userPreferences);
+            
+            // Add style to prompt if it's not already included
+            let enhancedPrompt = prompt;
+            if (style && !prompt.toLowerCase().includes(style.toLowerCase())) {
+                enhancedPrompt += `, ${style} style`;
+            }
+            
             // Generate image using LLM-calls capability
             const result = await websim.imageGen({
-                prompt: prompt,
+                prompt: enhancedPrompt,
                 aspect_ratio: aspectRatio,
                 seed: seed
             });
@@ -305,6 +314,44 @@ Make it engaging and shareable.`
         
         // Return preferred style or random one
         return preferredStyle || styles[Math.floor(Math.random() * styles.length)];
+    },
+    
+    /**
+     * Suggests image enhancement options based on the prompt and user preferences
+     */
+    suggestEnhancements(prompt, userPreferences) {
+        const options = [];
+        
+        // Check if the image might benefit from various enhancements
+        if (prompt.includes('colorful') || prompt.includes('vibrant')) {
+            options.push('vibrance');
+        }
+        
+        if (prompt.includes('details') || prompt.includes('detailed')) {
+            options.push('sharpen');
+        }
+        
+        // Add style variations based on user preferences
+        if (userPreferences.lovedCategories.length > 0) {
+            const preferredStyles = userPreferences.lovedCategories
+                .filter(item => item.style)
+                .map(item => item.style);
+                
+            if (preferredStyles.length > 0) {
+                // Suggest the most common loved style
+                const styleCount = {};
+                preferredStyles.forEach(style => {
+                    styleCount[style] = (styleCount[style] || 0) + 1;
+                });
+                
+                const topStyle = Object.entries(styleCount)
+                    .sort((a, b) => b[1] - a[1])[0][0];
+                    
+                options.push(`style:${topStyle}`);
+            }
+        }
+        
+        return options;
     }
 };
 

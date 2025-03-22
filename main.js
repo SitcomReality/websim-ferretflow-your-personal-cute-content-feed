@@ -33,7 +33,17 @@ const app = createApp({
                 "3:4": "portrait",
                 "16:9": "widescreen",
                 "9:16": "vertical"
-            }
+            },
+            offlineMode: false,
+            showSettings: false,
+            enhancementMode: false,
+            accessibilitySettings: { ...config.accessibility },
+            sharingActive: false,
+            currentSharingPost: null,
+            networkStatus: navigator.onLine ? 'online' : 'offline',
+            showTutorial: false,
+            tutorialStep: 0,
+            aiRecommendation: null
         };
     },
     
@@ -72,6 +82,26 @@ const app = createApp({
         
         // Handle visibility changes (optimize for battery/performance)
         document.addEventListener('visibilitychange', this.handleVisibilityChange);
+        
+        // Add network status listeners
+        window.addEventListener('online', this.handleNetworkChange);
+        window.addEventListener('offline', this.handleNetworkChange);
+        
+        // Check for stored accessibility settings
+        const savedAccessibility = localStorage.getItem('ferretflow_accessibility');
+        if (savedAccessibility) {
+            try {
+                this.accessibilitySettings = JSON.parse(savedAccessibility);
+                this.applyAccessibilitySettings();
+            } catch (e) {
+                console.error('Failed to parse saved accessibility settings');
+            }
+        }
+        
+        // Ask for notification permission after a delay
+        setTimeout(() => {
+            this.requestNotificationPermission();
+        }, 10000);
     },
     
     methods: {
@@ -293,6 +323,191 @@ const app = createApp({
                 // Page is hidden, save current state
                 this.saveUserData();
             }
+        },
+        
+        handleNetworkChange() {
+            this.networkStatus = navigator.onLine ? 'online' : 'offline';
+            
+            if (navigator.onLine) {
+                // Reconnected - attempt to load more content if feed is empty
+                if (this.feed.length === 0) {
+                    this.loadInitialContent();
+                }
+            } else {
+                // Went offline - show notification
+                this.showOfflineNotification();
+            }
+        },
+        
+        showOfflineNotification() {
+            // Create an offline notification
+            if ('Notification' in window && Notification.permission === 'granted') {
+                new Notification('FerretFlow - Offline Mode', {
+                    body: 'You are now browsing in offline mode. Some features may be limited.',
+                    icon: '/favicon.ico'
+                });
+            }
+        },
+        
+        requestNotificationPermission() {
+            if ('Notification' in window && Notification.permission !== 'granted' && Notification.permission !== 'denied') {
+                Notification.requestPermission();
+            }
+        },
+        
+        applyAccessibilitySettings() {
+            // Apply accessibility settings to the DOM
+            document.body.classList.toggle('reduced-motion', this.accessibilitySettings.enableReducedMotion);
+            document.body.classList.toggle('high-contrast', this.accessibilitySettings.highContrastMode);
+            document.body.classList.toggle('large-text', this.accessibilitySettings.largeText);
+            
+            // Save settings
+            localStorage.setItem('ferretflow_accessibility', JSON.stringify(this.accessibilitySettings));
+        },
+        
+        toggleAccessibilitySetting(setting) {
+            this.accessibilitySettings[setting] = !this.accessibilitySettings[setting];
+            this.applyAccessibilitySettings();
+        },
+        
+        sharePost(post) {
+            this.currentSharingPost = post;
+            this.sharingActive = true;
+        },
+        
+        async shareToClipboard(post) {
+            try {
+                if (navigator.clipboard) {
+                    await navigator.clipboard.writeText(`Check out this cute content from FerretFlow: ${post.caption}`);
+                    alert('Copied to clipboard!');
+                }
+            } catch (error) {
+                console.error('Failed to copy:', error);
+            }
+            this.sharingActive = false;
+        },
+        
+        shareToSocial(platform, post) {
+            let url = '';
+            const text = encodeURIComponent(`Check out this cute content from FerretFlow: ${post.caption}`);
+            
+            switch (platform) {
+                case 'twitter':
+                    url = `https://twitter.com/intent/tweet?text=${text}`;
+                    break;
+                case 'facebook':
+                    url = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(window.location.href)}&quote=${text}`;
+                    break;
+                case 'pinterest':
+                    url = `https://pinterest.com/pin/create/button/?description=${text}`;
+                    break;
+            }
+            
+            if (url) {
+                window.open(url, '_blank', 'width=600,height=400');
+            }
+            
+            this.sharingActive = false;
+        },
+        
+        exportUserPreferences() {
+            const data = {
+                preferences: this.userPreferences,
+                stats: this.stats,
+                timestamp: new Date().toISOString()
+            };
+            
+            const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `ferretflow_preferences_${new Date().toISOString().slice(0, 10)}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        },
+        
+        importUserPreferences() {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = '.json';
+            
+            input.onchange = (event) => {
+                const file = event.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        try {
+                            const data = JSON.parse(e.target.result);
+                            if (data.preferences && data.stats) {
+                                this.userPreferences = data.preferences;
+                                this.stats = data.stats;
+                                this.saveUserData();
+                                alert('Preferences imported successfully!');
+                            } else {
+                                alert('Invalid preferences file format');
+                            }
+                        } catch (error) {
+                            console.error('Import error:', error);
+                            alert('Failed to import preferences');
+                        }
+                    };
+                    reader.readAsText(file);
+                }
+            };
+            
+            input.click();
+        },
+        
+        startTutorial() {
+            this.showTutorial = true;
+            this.tutorialStep = 0;
+        },
+        
+        nextTutorialStep() {
+            if (this.tutorialStep < 5) {
+                this.tutorialStep++;
+            } else {
+                this.showTutorial = false;
+            }
+        },
+        
+        skipTutorial() {
+            this.showTutorial = false;
+        },
+        
+        async generateAIRecommendation() {
+            // Generate an AI recommendation based on user preferences
+            if (this.userPreferences.lovedCategories.length === 0) {
+                this.aiRecommendation = "Keep interacting with content to get personalized recommendations!";
+                return;
+            }
+            
+            try {
+                const favorites = this.userPreferences.lovedCategories.map(item => item.category).join(", ");
+                
+                const completion = await websim.chat.completions.create({
+                    messages: [
+                        {
+                            role: "system",
+                            content: `You are an AI assistant that provides personalized content recommendations based on user preferences.
+Generate a brief, friendly recommendation (max 120 characters) suggesting new content they might enjoy based on their favorite categories.
+Respond with only the recommendation text, no additional formatting.`
+                        },
+                        {
+                            role: "user",
+                            content: `My favorite categories are: ${favorites}. What other content might I enjoy?`
+                        }
+                    ]
+                });
+                
+                this.aiRecommendation = completion.content;
+            } catch (error) {
+                console.error('Failed to generate AI recommendation:', error);
+                this.aiRecommendation = "Based on your likes, you might enjoy more fluffy animal content!";
+            }
         }
     },
     
@@ -304,7 +519,24 @@ const app = createApp({
         
         // Remove visibility change listener
         document.removeEventListener('visibilitychange', this.handleVisibilityChange);
+        
+        // Remove network status listeners
+        window.removeEventListener('online', this.handleNetworkChange);
+        window.removeEventListener('offline', this.handleNetworkChange);
     }
 });
 
 app.mount('#app');
+
+// Register service worker for offline support
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/service-worker.js')
+            .then(registration => {
+                console.log('ServiceWorker registration successful with scope: ', registration.scope);
+            })
+            .catch(err => {
+                console.log('ServiceWorker registration failed: ', err);
+            });
+    });
+}

@@ -39,5 +39,31 @@ export default {
     diversitySettings: {
         enabled: true,
         minStyleVariation: 0.3  // 0-1, higher means more style variation
+    },
+    
+    // New settings for content enhancement
+    enhancementOptions: {
+        defaultImageQuality: 'high',
+        enableAutoEnhance: true,
+        allowedStyles: ['photorealistic', 'cartoon', 'watercolor', 'comic', 'digital art', 'hand-drawn', 'pixel art', 'anime']
+    },
+    
+    // Social sharing settings
+    sharingSettings: {
+        enabled: true,
+        platforms: ['clipboard', 'twitter', 'facebook', 'pinterest']
+    },
+    
+    // Accessibility settings
+    accessibility: {
+        enableReducedMotion: false,
+        highContrastMode: false,
+        largeText: false
+    },
+    
+    // Offline mode settings
+    offlineMode: {
+        enabled: true,
+        maxCachedPosts: 30
     }
 };
