@@ -1,6 +1,6 @@
 export default {
     // Number of posts to load in each batch
-    batchSize: 3,
+    batchSize: 4,
     
     // Types of content the AI will generate
     contentTypes: [
@@ -11,7 +11,11 @@ export default {
         'adorable ferrets',
         'playful animals',
         'animal friends',
-        'sleepy pets'
+        'sleepy pets',
+        'tiny animals',
+        'animals with toys',
+        'curious animals',
+        'surprised animals'
     ],
     
     // Captions style settings
@@ -29,6 +33,11 @@ export default {
     historySize: 20,
     
     // Initial delay before loading more content (ms)
-    loadDelay: 800
+    loadDelay: 800,
+    
+    // Enable content diversity to prevent repetition
+    diversitySettings: {
+        enabled: true,
+        minStyleVariation: 0.3  // 0-1, higher means more style variation
+    }
 };
-

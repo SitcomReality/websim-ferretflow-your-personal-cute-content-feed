@@ -20,6 +20,19 @@ const app = createApp({
                 percent: 0,
                 step: 'idle',
                 error: null
+            },
+            stats: {
+                postsViewed: 0,
+                interactions: 0,
+                favoriteCategory: null,
+                showStats: false
+            },
+            aspectRatioClasses: {
+                "1:1": "",
+                "4:3": "",
+                "3:4": "portrait",
+                "16:9": "widescreen",
+                "9:16": "vertical"
             }
         };
     },
@@ -39,6 +52,16 @@ const app = createApp({
                     console.error('Failed to parse saved preferences');
                 }
             }
+            
+            // Try to restore stats
+            const savedStats = localStorage.getItem('ferretflow_stats');
+            if (savedStats) {
+                try {
+                    this.stats = JSON.parse(savedStats);
+                } catch (e) {
+                    console.error('Failed to parse saved stats');
+                }
+            }
         }
         
         // Initial feed loading
@@ -46,6 +69,9 @@ const app = createApp({
         
         // Setup infinite scroll
         this.setupInfiniteScroll();
+        
+        // Handle visibility changes (optimize for battery/performance)
+        document.addEventListener('visibilitychange', this.handleVisibilityChange);
     },
     
     methods: {
@@ -64,6 +90,9 @@ const app = createApp({
                 });
                 
                 this.feed = initialPosts;
+                
+                // Update posts viewed counter
+                this.updateUserStats();
             } catch (error) {
                 console.error('Failed to load initial content:', error);
             } finally {
@@ -131,6 +160,9 @@ const app = createApp({
                     });
                 }, 1000);
                 
+                // Update posts viewed counter
+                this.updateUserStats();
+                
                 // Re-observe the loading trigger after content is loaded
                 this.$nextTick(() => {
                     this.updateLoadingTriggerObserver();
@@ -186,6 +218,8 @@ const app = createApp({
                 post.userRating = null;
             } else {
                 post.userRating = rating;
+                // Increment interactions counter
+                this.stats.interactions++;
             }
             
             // Update user preferences based on this interaction
@@ -195,16 +229,54 @@ const app = createApp({
                 rating
             );
             
+            // Update favorite category
+            this.updateUserStats();
+            
             // Save preferences to localStorage
+            this.saveUserData();
+        },
+        
+        saveUserData() {
+            // Save preferences and stats
             localStorage.setItem(
                 'ferretflow_preferences', 
                 JSON.stringify(this.userPreferences)
             );
+            
+            localStorage.setItem(
+                'ferretflow_stats',
+                JSON.stringify(this.stats)
+            );
+        },
+        
+        updateUserStats() {
+            // Update posts viewed counter when new posts are added
+            this.stats.postsViewed = this.feed.length;
+            
+            // Determine favorite category
+            if (this.userPreferences.lovedCategories.length > 0) {
+                this.stats.favoriteCategory = this.userPreferences.lovedCategories[0].category;
+            } else if (this.userPreferences.likedCategories.length > 0) {
+                this.stats.favoriteCategory = this.userPreferences.likedCategories[0].category;
+            } else {
+                this.stats.favoriteCategory = "Still discovering...";
+            }
+        },
+        
+        toggleStats() {
+            this.stats.showStats = !this.stats.showStats;
         },
         
         dismissWelcome() {
             this.showWelcome = false;
             localStorage.setItem('ferretflow_visited', 'true');
+        },
+        
+        handleVisibilityChange() {
+            if (document.hidden) {
+                // Page is hidden, save current state
+                this.saveUserData();
+            }
         }
     },
     
@@ -213,6 +285,9 @@ const app = createApp({
         if (this.observer) {
             this.observer.disconnect();
         }
+        
+        // Remove visibility change listener
+        document.removeEventListener('visibilitychange', this.handleVisibilityChange);
     }
 });
 

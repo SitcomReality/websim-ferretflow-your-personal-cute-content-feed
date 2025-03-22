@@ -36,8 +36,30 @@
             </div>
             
             <div v-else class="content-feed">
+                <!-- User stats display -->
+                <div class="user-stats" v-if="feed.length > 0">
+                    <div class="stats-title">Your FerretFlow Stats</div>
+                    <div v-if="stats.showStats">
+                        <div class="stats-row">
+                            <span class="stats-label">Posts viewed:</span>
+                            <span class="stats-value">{{ stats.postsViewed }}</span>
+                        </div>
+                        <div class="stats-row">
+                            <span class="stats-label">Interactions:</span>
+                            <span class="stats-value">{{ stats.interactions }}</span>
+                        </div>
+                        <div class="stats-row">
+                            <span class="stats-label">Favorite category:</span>
+                            <span class="stats-value">{{ stats.favoriteCategory }}</span>
+                        </div>
+                    </div>
+                    <button @click="toggleStats" class="stats-toggle">
+                        {{ stats.showStats ? 'Hide Stats' : 'Show Stats' }}
+                    </button>
+                </div>
+                
                 <div v-for="(post, index) in feed" :key="index" class="post" :class="{'animated-entry': post.isNew}">
-                    <div class="post-image-container">
+                    <div class="post-image-container" :class="aspectRatioClasses[post.aspectRatio] || ''">
                         <img :src="post.imageUrl" alt="Cute content" class="post-image" @load="post.loaded = true" v-show="post.loaded">
                         <div v-if="!post.loaded" class="placeholder-image">
                             <div class="ferret-loading mini">
@@ -68,7 +90,7 @@
                     </div>
                 </div>
                 
-                <div v-if="feed.length > 0 && !loading" class="loading-more" ref="loadingTrigger">
+                <div v-if="feed.length > 0" class="loading-more" ref="loadingTrigger">
                     <div class="ferret-loading">
                         <div class="ferret-body"></div>
                         <div class="ferret-head"></div>

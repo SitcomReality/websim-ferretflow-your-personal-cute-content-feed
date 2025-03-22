@@ -116,7 +116,9 @@ const preferenceLearner = {
         preferences.lovedCategories.forEach(item => {
             result.push({
                 category: item.category,
-                weight: 3 * item.count
+                weight: 3 * item.count,
+                style: item.style,
+                attributes: item.attributes
             });
         });
         
@@ -124,7 +126,9 @@ const preferenceLearner = {
         preferences.likedCategories.forEach(item => {
             result.push({
                 category: item.category,
-                weight: item.count
+                weight: item.count,
+                style: item.style,
+                attributes: item.attributes
             });
         });
         
@@ -132,8 +136,22 @@ const preferenceLearner = {
         result.sort((a, b) => b.weight - a.weight);
         
         return result;
+    },
+    
+    /**
+     * Get a diversity score to ensure variety in content
+     * @returns {Number} A value between 0-1 for randomization
+     */
+    getDiversityFactor(preferences) {
+        // If user has few preferences, provide more diverse content
+        const totalInteractions = 
+            preferences.lovedCategories.length + 
+            preferences.likedCategories.length + 
+            preferences.dislikedCategories.length;
+        
+        // Scale from 0.2 (many preferences) to 0.8 (few preferences)
+        return Math.max(0.2, Math.min(0.8, 1 - (totalInteractions / 30)));
     }
 };
 
 export default preferenceLearner;
-

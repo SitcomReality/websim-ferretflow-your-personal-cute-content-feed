@@ -20,12 +20,15 @@ const contentGenerator = {
         // Get personalized categories based on user preferences
         const personalizedCategories = preferenceLearner.getPersonalizedCategories(userPreferences);
         
+        // Create promises for all posts to generate them in parallel
+        const postPromises = [];
         for (let i = 0; i < count; i++) {
-            const post = await this.generateSinglePost(userPreferences, personalizedCategories);
-            posts.push(post);
+            postPromises.push(this.generateSinglePost(userPreferences, personalizedCategories));
         }
         
-        return posts;
+        // Wait for all posts to be generated
+        const results = await Promise.all(postPromises);
+        return results;
     },
     
     /**
@@ -42,7 +45,7 @@ const contentGenerator = {
         const imagePrompt = await this.createImagePrompt(category, userPreferences);
         
         // Generate the actual image using AI
-        const imageUrl = await this.generateImage(imagePrompt);
+        const imageResult = await this.generateImage(imagePrompt);
         
         // Generate a caption for the image
         const caption = await this.generateCaption(imagePrompt, category);
@@ -54,7 +57,8 @@ const contentGenerator = {
         const style = this.suggestStyle(userPreferences);
         
         return {
-            imageUrl,
+            imageUrl: imageResult.url,
+            aspectRatio: imageResult.aspectRatio,
             caption,
             category,
             style,
@@ -129,22 +133,41 @@ const contentGenerator = {
     async generateImage(prompt) {
         try {
             // Choose a random aspect ratio from available options
-            const aspectRatios = ["1:1", "4:3", "3:4"];
+            const aspectRatios = ["1:1", "4:3", "3:4", "16:9", "9:16"];
             const aspectRatio = aspectRatios[Math.floor(Math.random() * aspectRatios.length)];
+            
+            // Use a consistent seed for similar prompts to reduce redundancy
+            const seed = Math.abs(this.hashString(prompt) % 1000);
             
             // Generate image using LLM-calls capability
             const result = await websim.imageGen({
                 prompt: prompt,
                 aspect_ratio: aspectRatio,
-                seed: Math.floor(Math.random() * 1000) // Random seed for variety
+                seed: seed
             });
             
-            return result.url;
+            return { url: result.url, aspectRatio };
         } catch (error) {
             console.error('Error generating image:', error);
             // Fallback to placeholder image
-            return `https://picsum.photos/seed/${Date.now()}/400/400`;
+            return { 
+                url: `https://picsum.photos/seed/${Date.now()}/400/400`,
+                aspectRatio: "1:1"
+            };
         }
+    },
+    
+    /**
+     * Simple string hashing function for consistent seeds
+     */
+    hashString(str) {
+        let hash = 0;
+        for (let i = 0; i < str.length; i++) {
+            const char = str.charCodeAt(i);
+            hash = ((hash << 5) - hash) + char;
+            hash = hash & hash; // Convert to 32bit integer
+        }
+        return hash;
     },
     
     /**
@@ -286,4 +309,3 @@ Make it engaging and shareable.`
 };
 
 export default contentGenerator;
-
