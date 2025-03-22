@@ -73,7 +73,34 @@
                         <div class="ferret-body"></div>
                         <div class="ferret-head"></div>
                     </div>
-                    <p>Fetching more cuteness...</p>
+                    
+                    <p v-if="!isLoadingMore">Fetching more cuteness...</p>
+                    
+                    <template v-if="isLoadingMore">
+                        <div class="loading-progress">
+                            <div class="progress-bar" :style="{width: loadingProgress.percent + '%'}"></div>
+                        </div>
+                        
+                        <div class="loading-step" :class="{active: loadingProgress.step === 'analyzing_preferences'}">
+                            Analyzing your preferences...
+                        </div>
+                        <div class="loading-step" :class="{active: loadingProgress.step === 'generating_content'}">
+                            Generating adorable content...
+                        </div>
+                        <div class="loading-step" :class="{active: loadingProgress.step === 'preparing_display'}">
+                            Preparing cuteness for display...
+                        </div>
+                        <div class="loading-step" :class="{active: loadingProgress.step === 'finalizing'}">
+                            Adding final touches...
+                        </div>
+                        
+                        <p v-if="loadingProgress.error" style="color: #e74c3c; margin-top: 10px;">
+                            {{ loadingProgress.error }}
+                            <button @click="loadMoreContent" class="primary-btn" style="margin-left: 10px; padding: 5px 10px; font-size: 0.8rem;">
+                                Retry
+                            </button>
+                        </p>
+                    </template>
                 </div>
             </div>
         </main>

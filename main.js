@@ -15,6 +15,11 @@ const app = createApp({
                 lovedCategories: [],
                 likedCategories: [],
                 dislikedCategories: []
+            },
+            loadingProgress: {
+                percent: 0,
+                step: 'idle',
+                error: null
             }
         };
     },
@@ -70,15 +75,36 @@ const app = createApp({
             if (this.isLoadingMore) return;
             
             this.isLoadingMore = true;
+            this.loadingProgress = {
+                percent: 0,
+                step: 'starting',
+                error: null
+            };
             
             try {
-                // Artificial delay to make loading feel more natural
-                await new Promise(resolve => setTimeout(resolve, config.loadDelay));
+                // Update progress
+                this.loadingProgress.percent = 10;
+                this.loadingProgress.step = 'analyzing_preferences';
                 
+                // Artificial delay to make loading feel more natural
+                await new Promise(resolve => setTimeout(resolve, config.loadDelay / 2));
+                
+                // Update progress
+                this.loadingProgress.percent = 30;
+                this.loadingProgress.step = 'generating_content';
+                
+                // Start content generation
                 const newPosts = await contentGenerator.generateBatch(
                     config.batchSize, 
                     this.userPreferences
-                );
+                ).catch(error => {
+                    this.loadingProgress.error = 'Failed to generate content';
+                    throw error;
+                });
+                
+                // Update progress
+                this.loadingProgress.percent = 70;
+                this.loadingProgress.step = 'preparing_display';
                 
                 // Mark posts as new for animation
                 newPosts.forEach(post => {
@@ -86,7 +112,17 @@ const app = createApp({
                     post.loaded = false;
                 });
                 
+                await new Promise(resolve => setTimeout(resolve, config.loadDelay / 2));
+                
+                // Update progress
+                this.loadingProgress.percent = 90;
+                this.loadingProgress.step = 'finalizing';
+                
                 this.feed = [...this.feed, ...newPosts];
+                
+                // Complete progress
+                this.loadingProgress.percent = 100;
+                this.loadingProgress.step = 'complete';
                 
                 // Remove the "isNew" flag after animation
                 setTimeout(() => {
@@ -102,8 +138,16 @@ const app = createApp({
                 
             } catch (error) {
                 console.error('Failed to load more content:', error);
+                this.loadingProgress.step = 'error';
+                this.loadingProgress.error = 'Something went wrong while loading content';
             } finally {
-                this.isLoadingMore = false;
+                // Reset loading state after a short delay to show completion
+                setTimeout(() => {
+                    this.isLoadingMore = false;
+                    if (this.loadingProgress.step === 'complete') {
+                        this.loadingProgress.step = 'idle';
+                    }
+                }, 1000);
             }
         },
         
