@@ -243,6 +243,13 @@
                     
                     <p v-if="!isLoadingMore">Ready to fetch more cuteness!</p>
                     
+                    <button 
+                        @click="manualLoadMoreContent" 
+                        class="load-more-button" 
+                        v-if="!isLoadingMore">
+                        Load More Cuteness
+                    </button>
+                    
                     <template v-if="isLoadingMore">
                         <div class="loading-progress">
                             <div class="progress-bar" :style="{width: loadingProgress.percent + '%'}"></div>
