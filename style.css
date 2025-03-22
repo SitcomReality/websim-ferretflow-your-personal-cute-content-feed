@@ -659,6 +659,315 @@ body.large-text {
     font-size: 120%;
 }
 
+.user-level-card {
+    background-color: var(--card-color);
+    border-radius: 12px;
+    padding: 15px;
+    margin: 15px 0;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.level-header {
+    display: flex;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.level-badge {
+    background-color: var(--primary-color);
+    color: white;
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 0.8rem;
+    margin-right: 10px;
+}
+
+.level-progress {
+    width: 100%;
+    height: 8px;
+    background-color: #f0f0f0;
+    border-radius: 4px;
+    margin-bottom: 8px;
+    overflow: hidden;
+}
+
+.level-progress .progress-bar {
+    height: 100%;
+    background-color: var(--primary-color);
+    transition: width 0.3s ease;
+}
+
+.level-info {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    text-align: right;
+}
+
+.feature-tabs {
+    display: flex;
+    background-color: var(--card-color);
+    border-radius: 12px;
+    overflow: hidden;
+    margin: 15px 0;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+.tab-button {
+    flex: 1;
+    padding: 12px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-weight: 500;
+    color: var(--text-secondary);
+    transition: all 0.2s ease;
+}
+
+.tab-button.active {
+    color: var(--primary-color);
+    background-color: rgba(142, 68, 173, 0.1);
+    border-bottom: 2px solid var(--primary-color);
+}
+
+.content-journey {
+    background-color: var(--card-color);
+    border-radius: 12px;
+    padding: 15px;
+    margin: 15px 0;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.journey-title {
+    color: var(--primary-color);
+    margin-bottom: 5px;
+}
+
+.journey-description {
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    margin-bottom: 15px;
+}
+
+.journey-categories {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 10px;
+}
+
+.journey-category-card {
+    background-color: #f8f9fa;
+    border-radius: 8px;
+    padding: 10px;
+    text-align: center;
+    cursor: pointer;
+    transition: transform 0.2s ease;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+}
+
+.journey-category-card:hover {
+    transform: translateY(-3px);
+}
+
+.explore-button {
+    background-color: var(--primary-color);
+    color: white;
+    border: none;
+    padding: 5px 10px;
+    border-radius: 15px;
+    font-size: 0.8rem;
+    cursor: pointer;
+}
+
+.style-selector {
+    background-color: var(--card-color);
+    border-radius: 12px;
+    padding: 15px;
+    margin: 15px 0;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.style-toggle-button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: none;
+    border: none;
+    color: var(--primary-color);
+    font-weight: 500;
+    cursor: pointer;
+    padding: 0;
+}
+
+.style-picker {
+    margin-top: 15px;
+}
+
+.style-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 10px 0;
+}
+
+.style-option {
+    background-color: #f0f0f0;
+    padding: 8px 15px;
+    border-radius: 20px;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.style-option.active {
+    background-color: var(--primary-color);
+    color: white;
+}
+
+.generate-styled-button {
+    background-color: var(--primary-color);
+    color: white;
+    border: none;
+    padding: 8px 15px;
+    border-radius: 20px;
+    cursor: pointer;
+    margin-top: 10px;
+}
+
+.trending-section {
+    background-color: var(--card-color);
+    border-radius: 12px;
+    padding: 15px;
+    margin: 15px 0;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.trending-topics {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.trending-topic {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 12px;
+    background-color: #f8f9fa;
+    border-radius: 8px;
+}
+
+.topic-count {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    background-color: #e9ecef;
+    padding: 3px 8px;
+    border-radius: 10px;
+}
+
+.daily-challenges {
+    background-color: var(--card-color);
+    border-radius: 12px;
+    padding: 15px;
+    margin: 15px 0;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.challenges-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    background: none;
+    border: none;
+    color: var(--primary-color);
+    font-weight: 500;
+    cursor: pointer;
+    padding: 0;
+}
+
+.challenges-list {
+    margin-top: 15px;
+}
+
+.challenge-card {
+    background-color: #f8f9fa;
+    border-radius: 8px;
+    padding: 12px;
+    margin-bottom: 10px;
+}
+
+.challenge-content h4 {
+    color: var(--primary-color);
+    margin-bottom: 5px;
+}
+
+.challenge-reward {
+    margin-top: 8px;
+    font-size: 0.85rem;
+    font-style: italic;
+    color: var(--text-secondary);
+}
+
+.achievement-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.7);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 200;
+}
+
+.achievement-modal {
+    background-color: var(--card-color);
+    border-radius: 15px;
+    padding: 25px;
+    max-width: 90%;
+    width: 350px;
+    text-align: center;
+}
+
+.achievement-modal h3 {
+    color: #f39c12;
+    margin-bottom: 20px;
+}
+
+.achievement-card {
+    display: flex;
+    align-items: center;
+    background-color: #f8f9fa;
+    border-radius: 10px;
+    padding: 15px;
+    margin-bottom: 15px;
+    text-align: left;
+}
+
+.achievement-icon {
+    font-size: 2rem;
+    margin-right: 15px;
+}
+
+.achievement-details h4 {
+    margin-bottom: 5px;
+    color: var(--primary-color);
+}
+
+.achievement-details p {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+}
+
 @media (prefers-color-scheme: dark) {
     :root {
         --primary-color: #bb86fc;
@@ -677,5 +986,22 @@ body.large-text {
     
     .ai-recommendation {
         background-color: #2a2a2a;
+    }
+    
+    .journey-category-card,
+    .trending-topic,
+    .challenge-card,
+    .achievement-card,
+    .style-option {
+        background-color: #2a2a2a;
+    }
+    
+    .topic-count {
+        background-color: #3a3a3a;
+    }
+    
+    .level-progress,
+    .style-option {
+        background-color: #333;
     }
 }

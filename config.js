@@ -65,5 +65,39 @@ export default {
     offlineMode: {
         enabled: true,
         maxCachedPosts: 30
+    },
+    
+    // Content discovery settings
+    discoverySettings: {
+        enableExploration: true,
+        newContentBoost: 0.3,
+        featuredCategories: ['baby animals', 'animal friends', 'playful animals'],
+        balancePreference: 0.7 // 0-1 balance between personalized and discovery (higher = more personalized)
+    },
+    
+    // User journey and gamification
+    gamification: {
+        enabled: true,
+        levelSystem: true,
+        achievements: true,
+        dailyChallenges: true,
+        streakRewards: true
+    },
+    
+    // Enhanced community features
+    communityFeatures: {
+        enabled: true,
+        trendingTopics: true,
+        contentSharing: true,
+        analyticsSharing: false // Privacy setting
+    },
+    
+    // Advanced AI features
+    aiFeatures: {
+        enabled: true,
+        conversationalRecommendations: true,
+        emotionalAnalysis: true,
+        personalizedJourneys: true,
+        contentStyleSuggestions: true
     }
 };
